@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CareSignals â Patient Survey</title>
+<style>
+  :root {
+    --cs-dark: #0B2E35;
+    --cs-teal: #217D91;
+    --cs-teal-light: #4DC0D9;
+    --cs-mint: #52AD97;
+    --cs-coral: #E8705A;
+    --cs-cream: #FDF8F4;
+    --cs-white: #FFFFFF;
+    --cs-gray-50: #F9FAFB;
+    --cs-gray-100: #F3F4F6;
+    --cs-gray-200: #E5E7EB;
+    --cs-gray-300: #D1D5DB;
+    --cs-gray-400: #9CA3AF;
+    --cs-gray-500: #6B7280;
+    --cs-gray-700: #374151;
+    --cs-gray-900: #111827;
+    --cs-shadow: 0 1px 3px rgba(11,46,53,0.08), 0 4px 12px rgba(11,46,53,0.04);
+    --cs-shadow-lg: 0 4px 16px rgba(11,46,53,0.12), 0 8px 32px rgba(11,46,53,0.06);
+    --cs-radius: 16px;
+    --cs-radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--cs-cream);
+    color: var(--cs-gray-700);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ââ Header ââââââââââââââââââââââââââââââââââââââââââ */
+  .header {
+    width: 100%;
+    background: var(--cs-dark);
+    padding: 20px 24px;
+    text-align: center;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--cs-teal), var(--cs-mint));
+  }
+  .logo {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cs-white);
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--cs-teal-light); }
+  .header-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ââ Container ââââââââââââââââââââââââââââââââââââââââ */
+  .container {
+    width: 100%;
+    max-width: 480px;
+    padding: 0 16px 40px;
+    flex: 1;
+  }
+
+  /* ââ Progress âââââââââââââââââââââââââââââââââââââââââ */
+  .progress-wrap {
+    margin: 20px 0 8px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--cs-gray-200);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cs-teal), var(--cs-mint));
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--cs-gray-400);
+    margin-top: 6px;
+  }
+
+  /* ââ Intro Card âââââââââââââââââââââââââââââââââââââââ */
+  .intro-card {
+    background: var(--cs-white);
+    border-radius: var(--cs-radius);
+    padding: 28px 24px;
+    margin-top: 20px;
+    box-shadow: var(--cs-shadow);
+    text-align: center;
+  }
+  .intro-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cs-dark);
+    margin-bottom: 8px;
+  }
+  .intro-card p {
+    font-size: 14px;
+    color: var(--cs-gray-500);
+    line-height: 1.6;
+  }
+  .clinician-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--cs-gray-50);
+    border: 1px solid var(--cs-gray-200);
+    border-radius: 100px;
+    padding: 8px 16px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--cs-gray-700);
+    font-weight: 500;
+  }
+  .clinician-badge .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cs-mint);
+  }
+
+  /* ââ Question Card ââââââââââââââââââââââââââââââââââââ */
+  .question-card {
+    background: var(--cs-white);
+    border-radius: var(--cs-radius);
+    padding: 24px;
+    margin-top: 16px;
+    box-shadow: var(--cs-shadow);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .question-card.hidden { display: none; }
+  .question-card .q-number {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--cs-teal);
+    margin-bottom: 8px;
+  }
+  .question-card h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--cs-dark);
+    line-height: 1.4;
+    margin-bottom: 20px;
+  }
+
+  /* ââ Star Rating ââââââââââââââââââââââââââââââââââââââ */
+  .star-rating {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+  .star-btn {
+    width: 52px;
+    height: 52px;
+    border: 2px solid var(--cs-gray-200);
+    border-radius: 14px;
+    background: var(--cs-white);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    transition: all 0.2s ease;
+    color: var(--cs-gray-300);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .star-btn:hover { border-color: var(--cs-teal-light); transform: scale(1.08); }
+  .star-btn.active {
+    background: linear-gradient(135deg, #FFF8E1, #FFF3C4);
+    border-color: #F59E0B;
+    color: #F59E0B;
+    transform: scale(1.05);
+  }
+  .star-label {
+    text-align: center;
+    font-size: 13px;
+    color: var(--cs-gray-400);
+    margin-top: 10px;
+    min-height: 20px;
+    transition: all 0.2s;
+  }
+  .star-label.selected { color: var(--cs-teal); font-weight: 500; }
+
+  /* ââ Option Buttons âââââââââââââââââââââââââââââââââââ */
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--cs-gray-200);
+    border-radius: var(--cs-radius-sm);
+    background: var(--cs-white);
+    cursor: pointer;
+    font-size: 15px;
+    color: var(--cs-gray-700);
+    text-align: left;
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .option-btn:hover { border-color: var(--cs-teal-light); background: var(--cs-gray-50); }
+  .option-btn.selected {
+    border-color: var(--cs-teal);
+    background: #EBF9FC;
+    color: var(--cs-dark);
+    font-weight: 500;
+  }
+  .option-btn .check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--cs-gray-300);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .option-btn.selected .check {
+    border-color: var(--cs-teal);
+    background: var(--cs-teal);
+  }
+  .option-btn.selected .check::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--cs-white);
+    border-radius: 50%;
+  }
+
+  /* ââ Comment Box ââââââââââââââââââââââââââââââââââââââ */
+  .comment-area {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--cs-gray-200);
+    border-radius: var(--cs-radius-sm);
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--cs-gray-700);
+    resize: none;
+    min-height: 100px;
+    transition: border-color 0.2s;
+    background: var(--cs-white);
+  }
+  .comment-area:focus { outline: none; border-color: var(--cs-teal); }
+  .comment-counter {
+    text-align: right;
+    font-size: 12px;
+    color: var(--cs-gray-400);
+    margin-top: 6px;
+  }
+
+  /* ââ Navigation Buttons âââââââââââââââââââââââââââââââ */
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .btn {
+    flex: 1;
+    padding: 14px 20px;
+    border-radius: 100px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-primary {
+    background: var(--cs-teal);
+    color: var(--cs-white);
+  }
+  .btn-primary:hover { background: #1B6A7C; }
+  .btn-primary:disabled {
+    background: var(--cs-gray-200);
+    color: var(--cs-gray-400);
+    cursor: not-allowed;
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--cs-gray-500);
+    border: 1.5px solid var(--cs-gray-200);
+    flex: 0 0 auto;
+    padding: 14px 24px;
+  }
+  .btn-secondary:hover { border-color: var(--cs-gray-400); color: var(--cs-gray-700); }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--cs-teal), var(--cs-mint));
+    color: var(--cs-white);
+    width: 100%;
+    padding: 16px;
+    font-size: 16px;
+  }
+  .btn-submit:hover { filter: brightness(1.05); }
+
+  /* ââ Thank You Screen ââââââââââââââââââââââââââââââââ */
+  .thankyou {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+  }
+  .thankyou.show { display: block; }
+  .thankyou .icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #D1FAE5, #A7F3D0);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 36px;
+  }
+  .thankyou h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--cs-dark);
+    margin-bottom: 12px;
+  }
+  .thankyou p {
+    font-size: 15px;
+    color: var(--cs-gray-500);
+    line-height: 1.6;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  /* ââ Error State ââââââââââââââââââââââââââââââââââââââ */
+  .error-state {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+  }
+  .error-state.show { display: block; }
+  .error-state .icon {
+    width: 80px;
+    height: 80px;
+    background: #FEE2E2;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 36px;
+  }
+  .error-state h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cs-dark);
+    margin-bottom: 8px;
+  }
+  .error-state p {
+    font-size: 14px;
+    color: var(--cs-gray-500);
+    line-height: 1.6;
+  }
+
+  /* ââ Footer âââââââââââââââââââââââââââââââââââââââââââ */
+  .footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 11px;
+    color: var(--cs-gray-400);
+  }
+  .footer .lock { margin-right: 4px; }
+
+  /* ââ Spinner ââââââââââââââââââââââââââââââââââââââââââ */
+  .spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ââ Loading State ââââââââââââââââââââââââââââââââââââ */
+  .loading-state {
+    text-align: center;
+    padding: 80px 24px;
+  }
+  .loading-state .pulse {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--cs-teal);
+    opacity: 0.2;
+    margin: 0 auto 20px;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(0.8); opacity: 0.2; }
+    50% { transform: scale(1.1); opacity: 0.4; }
+  }
+  .loading-state p { font-size: 14px; color: var(--cs-gray-400); }
+
+  /* ââ Animations âââââââââââââââââââââââââââââââââââââââ */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in { animation: fadeInUp 0.4s ease-out; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Care<span>Signals</span></div>
+  <div class="header-sub">Patient Feedback</div>
+</div>
+
+<div class="container" id="app">
+  <!-- Loading -->
+  <div class="loading-state" id="loadingState">
+    <div class="pulse"></div>
+    <p>Loading your survey...</p>
+  </div>
+
+  <!-- Error -->
+  <div class="error-state" id="errorState">
+    <div class="icon">&#128533;</div>
+    <h2 id="errorTitle">Survey Not Found</h2>
+    <p id="errorMessage">This survey link may have expired or already been completed.</p>
+  </div>
+
+  <!-- Survey Content (hidden until loaded) -->
+  <div id="surveyContent" style="display:none">
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-label">
+        <span id="progressStep">Question 1 of 6</span>
+        <span id="progressPct">0%</span>
+      </div>
+    </div>
+
+    <!-- Intro -->
+    <div class="intro-card animate-in">
+      <h2>How was your care today?</h2>
+      <p>5 quick questions â takes about 60 seconds.<br>Your responses are anonymous and encrypted.</p>
+      <div class="clinician-badge">
+        <div class="dot"></div>
+        <span id="clinicianRole">Home Health Clinician</span>
+      </div>
+    </div>
+
+    <!-- Questions will be rendered here -->
+    <div id="questionsContainer"></div>
+
+    <!-- Comment (always last) -->
+    <div class="question-card hidden" id="commentCard">
+      <div class="q-number">Optional</div>
+      <h3>Anything else you'd like us to know?</h3>
+      <textarea class="comment-area" id="commentInput" maxlength="300" placeholder="Share any additional thoughts..."></textarea>
+      <div class="comment-counter"><span id="charCount">0</span>/300</div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-row" id="navRow">
+      <button class="btn btn-secondary" id="btnBack" style="display:none" onclick="goBack()">Back</button>
+      <button class="btn btn-primary" id="btnNext" onclick="goNext()" disabled>Next</button>
+    </div>
+
+    <!-- Submit Row (hidden until last step) -->
+    <div style="display:none; margin-top:20px;" id="submitRow">
+      <button class="btn btn-submit" id="btnSubmit" onclick="submitSurvey()">Submit Feedback</button>
+      <p style="font-size:12px; color:var(--cs-gray-400); text-align:center; margin-top:10px;">
+        &#128274; Your response is anonymous &amp; encrypted
+      </p>
+    </div>
+  </div>
+
+  <!-- Thank You -->
+  <div class="thankyou" id="thankyouState">
+    <div class="icon">&#10003;</div>
+    <h2>Thank you!</h2>
+    <p>Your feedback helps us deliver better care. All responses are anonymous and encrypted to protect your privacy.</p>
+  </div>
+</div>
+
+<div class="footer">
+  <span class="lock">&#128274;</span> HIPAA-Secure &middot; Encrypted &middot; Anonymous
+</div>
+
+<script>
+// ââ Configuration ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+const API_BASE = window.CARESIGNALS_API || 'https://caresignals-backend-production.up.railway.app';
+const STAR_LABELS = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+let surveyToken = '';
+let surveyData = null;
+let currentStep = 0;
+let answers = {};
+let startTime = Date.now();
+let totalSteps = 0;
+let demoMode = false;
+
+// ââ Extract token from URL âââââââââââââââââââââââââââââââââââââââââââââââââ
+function getToken() {
+  const parts = window.location.pathname.split('/');
+  const sIndex = parts.indexOf('s');
+  if (sIndex !== -1 && parts[sIndex + 1]) return parts[sIndex + 1];
+  // Also try /survey/:token pattern
+  const surveyIndex = parts.indexOf('survey');
+  if (surveyIndex !== -1 && parts[surveyIndex + 1]) return parts[surveyIndex + 1];
+  return parts[parts.length - 1] || '';
+}
+
+// ââ Demo Data (used when no token / standalone preview) ââââââââââââââââââââ
+const DEMO_SURVEY = {
+  invitationId: 'demo',
+  clinicianRole: 'Home Health Physical Therapist',
+  questions: [
+    { id: 'overall', domain: 'overall', type: 'stars', max: 5, label: 'Overall experience' },
+    { id: 'communication', domain: 'communication', type: 'options', label: 'How well did your clinician explain your care plan?' },
+    { id: 'responsiveness', domain: 'responsiveness', type: 'options', label: 'When you had questions, were they addressed promptly?' },
+    { id: 'pain_management', domain: 'pain_management', type: 'options', label: 'Did your clinician discuss pain management with you?' },
+    { id: 'discharge_info', domain: 'discharge_info', type: 'options', label: 'Were you given clear instructions for self-care at home?' },
+    { id: 'comment', domain: 'general', type: 'text', label: 'Any additional feedback? (optional)', optional: true },
+  ],
+  options: {
+    communication: ['Always', 'Usually', 'Sometimes', 'Never'],
+    responsiveness: ['Always right away', 'Usually in time', 'Sometimes delayed', 'Not responsive'],
+    pain_management: ['Yes, thoroughly', 'Yes, briefly', 'Mentioned once', 'Not discussed'],
+    discharge_info: ['Very clear', 'Somewhat clear', 'Unclear', 'Not provided'],
+  },
+};
+
+// ââ Load Survey ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+async function loadSurvey() {
+  surveyToken = getToken();
+
+  // If no valid token, load demo/preview mode
+  if (!surveyToken || surveyToken.length < 10) {
+    demoMode = true;
+    surveyData = DEMO_SURVEY;
+    renderSurvey(DEMO_SURVEY);
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/surveys/${surveyToken}`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      if (res.status === 410) showError('Survey Expired', 'This survey link has expired. Please contact your care team for a new link.');
+      else if (res.status === 409) showError('Already Submitted', 'This survey has already been completed. Thank you for your feedback!');
+      else showError('Survey Not Found', data.error || 'This survey link is no longer valid.');
+      return;
+    }
+
+    surveyData = data;
+    renderSurvey(data);
+  } catch (err) {
+    // If API unreachable, fall back to demo mode
+    demoMode = true;
+    surveyData = DEMO_SURVEY;
+    renderSurvey(DEMO_SURVEY);
+  }
+}
+
+// ââ Render Survey ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function renderSurvey(data) {
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('surveyContent').style.display = 'block';
+
+  if (data.clinicianRole) {
+    document.getElementById('clinicianRole').textContent = data.clinicianRole;
+  }
+
+  const container = document.getElementById('questionsContainer');
+  const questions = data.questions.filter(q => q.type !== 'text'); // text handled separately
+  totalSteps = questions.length + 1; // +1 for comment
+
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card hidden';
+    card.id = `question-${i}`;
+    card.dataset.questionId = q.id;
+
+    if (q.type === 'stars') {
+      card.innerHTML = `
+        <div class="q-number">Question ${i + 1} &mdash; ${q.label.split(' ')[0]}</div>
+        <h3>${q.label === 'Overall experience' ? 'How would you rate your overall experience today?' : q.label}</h3>
+        <div class="star-rating">
+          ${[1,2,3,4,5].map(n => `<button class="star-btn" data-value="${n}" onclick="selectStar('${q.id}', ${n}, this)">&#9733;</button>`).join('')}
+        </div>
+        <div class="star-label" id="starLabel-${q.id}">Tap a star to rate</div>
+      `;
+    } else if (q.type === 'options') {
+      const opts = data.options[q.id] || ['Always', 'Usually', 'Sometimes', 'Never'];
+      card.innerHTML = `
+        <div class="q-number">Question ${i + 1} &mdash; ${domainLabel(q.id)}</div>
+        <h3>${q.label}</h3>
+        <div class="options-list">
+          ${opts.map((opt, oi) => `
+            <button class="option-btn" data-value="${opts.length - oi}" onclick="selectOption('${q.id}', ${opts.length - oi}, this)">
+              <div class="check"></div>
+              <span>${opt}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    container.appendChild(card);
+  });
+
+  // Show first question
+  showStep(0);
+}
+
+function domainLabel(id) {
+  const labels = {
+    overall: 'Overall',
+    communication: 'Communication',
+    responsiveness: 'Responsiveness',
+    pain_management: 'Pain Management',
+    discharge_info: 'Discharge Info',
+  };
+  return labels[id] || id.charAt(0).toUpperCase() + id.slice(1).replace(/_/g, ' ');
+}
+
+// ââ Step Navigation ââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function showStep(step) {
+  currentStep = step;
+
+  // Hide all question cards
+  document.querySelectorAll('#questionsContainer .question-card').forEach(c => c.classList.add('hidden'));
+  document.getElementById('commentCard').classList.add('hidden');
+
+  const questions = document.querySelectorAll('#questionsContainer .question-card');
+  const isComment = step >= questions.length;
+
+  if (isComment) {
+    // Show comment card
+    document.getElementById('commentCard').classList.remove('hidden');
+    document.getElementById('commentCard').classList.add('animate-in');
+    document.getElementById('navRow').style.display = 'none';
+    document.getElementById('submitRow').style.display = 'block';
+  } else {
+    questions[step].classList.remove('hidden');
+    questions[step].classList.add('animate-in');
+    document.getElementById('navRow').style.display = 'flex';
+    document.getElementById('submitRow').style.display = 'none';
+  }
+
+  // Back button
+  document.getElementById('btnBack').style.display = step > 0 ? 'block' : 'none';
+
+  // Next button state
+  updateNextButton();
+
+  // Progress
+  const pct = Math.round(((step) / totalSteps) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressStep').textContent = isComment
+    ? 'Optional feedback'
+    : `Question ${step + 1} of ${questions.length}`;
+}
+
+function goNext() {
+  const questions = document.querySelectorAll('#questionsContainer .question-card');
+  if (currentStep < questions.length) { // not at comment yet
+    showStep(currentStep + 1);
+  }
+}
+
+function goBack() {
+  if (currentStep > 0) showStep(currentStep - 1);
+}
+
+function updateNextButton() {
+  const questions = document.querySelectorAll('#questionsContainer .question-card');
+  if (currentStep >= questions.length) return;
+
+  const card = questions[currentStep];
+  const qId = card.dataset.questionId;
+  const btn = document.getElementById('btnNext');
+
+  if (answers[qId] !== undefined) {
+    btn.disabled = false;
+    btn.textContent = currentStep === questions.length - 1 ? 'Review & Submit' : 'Next';
+  } else {
+    btn.disabled = true;
+    btn.textContent = 'Next';
+  }
+}
+
+// ââ Selection Handlers âââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function selectStar(questionId, value, el) {
+  answers[questionId] = value;
+
+  // Update visual state
+  const parent = el.parentElement;
+  parent.querySelectorAll('.star-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i < value);
+  });
+
+  const label = document.getElementById(`starLabel-${questionId}`);
+  label.textContent = STAR_LABELS[value];
+  label.classList.add('selected');
+
+  updateNextButton();
+
+  // Auto-advance after short delay
+  setTimeout(() => {
+    if (answers[questionId] !== undefined) goNext();
+  }, 400);
+}
+
+function selectOption(questionId, value, el) {
+  answers[questionId] = value;
+
+  // Update visual state
+  el.closest('.options-list').querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+
+  updateNextButton();
+
+  // Auto-advance after short delay
+  setTimeout(() => {
+    if (answers[questionId] !== undefined) goNext();
+  }, 350);
+}
+
+// ââ Submit ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+async function submitSurvey() {
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Submitting...';
+
+  const completionTime = Math.round((Date.now() - startTime) / 1000);
+  const comment = document.getElementById('commentInput')?.value?.trim() || null;
+
+  // Demo mode â just show thank you
+  if (demoMode) {
+    await new Promise(r => setTimeout(r, 800));
+    document.getElementById('surveyContent').style.display = 'none';
+    document.getElementById('thankyouState').classList.add('show');
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressPct').textContent = '100%';
+    return;
+  }
+
+  // Map answers to backend expected format
+  const payload = {
+    scoreOverall: answers.overall || null,
+    scoreCommunication: answers.communication || null,
+    scoreResponsiveness: answers.responsiveness || null,
+    scorePainManagement: answers.pain_management || null,
+    scoreDischargeInfo: answers.discharge_info || null,
+    comment: comment,
+    completionTimeSeconds: completionTime,
+  };
+
+  try {
+    const res = await fetch(`${API_BASE}/surveys/${surveyToken}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const data = await res.json();
+      throw new Error(data.error || 'Submission failed');
+    }
+
+    // Show thank you
+    document.getElementById('surveyContent').style.display = 'none';
+    document.getElementById('thankyouState').classList.add('show');
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressPct').textContent = '100%';
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Submit Feedback';
+    alert('Failed to submit: ' + err.message + '. Please try again.');
+  }
+}
+
+// ââ Helpers âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function showError(title, message) {
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('errorTitle').textContent = title;
+  document.getElementById('errorMessage').textContent = message;
+  document.getElementById('errorState').classList.add('show');
+}
+
+// Character counter
+document.getElementById('commentInput')?.addEventListener('input', function() {
+  document.getElementById('charCount').textContent = this.value.length;
+});
+
+// ââ Init ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+loadSurvey();
+</script>
+</body>
+</html>
