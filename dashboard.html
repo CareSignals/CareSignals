@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareSignals — Dashboard</title>
+<style>
+  :root {
+    --cs-dark: #0B2E35;
+    --cs-teal: #217D91;
+    --cs-teal-light: #4DC0D9;
+    --cs-mint: #52AD97;
+    --cs-coral: #E8705A;
+    --cs-cream: #FDF8F4;
+    --cs-white: #FFFFFF;
+    --cs-gray-50: #F9FAFB;
+    --cs-gray-100: #F3F4F6;
+    --cs-gray-200: #E5E7EB;
+    --cs-gray-300: #D1D5DB;
+    --cs-gray-400: #9CA3AF;
+    --cs-gray-500: #6B7280;
+    --cs-gray-600: #4B5563;
+    --cs-gray-700: #374151;
+    --cs-gray-900: #111827;
+    --cs-shadow: 0 1px 3px rgba(11,46,53,0.06), 0 4px 12px rgba(11,46,53,0.04);
+    --cs-shadow-lg: 0 4px 16px rgba(11,46,53,0.10);
+    --cs-radius: 16px;
+    --cs-radius-sm: 10px;
+    --sidebar-w: 240px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--cs-cream);
+    color: var(--cs-gray-700);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ─────────────────────────────────────────── */
+  .layout { display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ────────────────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--cs-dark);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 100;
+    transition: transform 0.3s ease;
+  }
+  .sidebar .logo {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cs-white);
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+  .sidebar .logo span { color: var(--cs-teal-light); }
+  .sidebar .tagline {
+    font-size: 10px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0 8px;
+    margin-bottom: 32px;
+  }
+
+  .nav-section {
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0 8px;
+    margin: 24px 0 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: rgba(255,255,255,0.55);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8); }
+  .nav-item.active {
+    background: rgba(77,192,217,0.12);
+    color: var(--cs-teal-light);
+  }
+  .nav-item .icon { font-size: 17px; width: 24px; text-align: center; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 10px;
+  }
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--cs-teal), var(--cs-mint));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cs-white);
+  }
+  .user-info .name { font-size: 13px; font-weight: 600; color: var(--cs-white); }
+  .user-info .role { font-size: 11px; color: rgba(255,255,255,0.35); }
+  .btn-signout {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent;
+    color: rgba(255,255,255,0.4);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-signout:hover { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); }
+
+  /* ── Main Content ───────────────────────────────────── */
+  .main {
+    flex: 1;
+    margin-left: var(--sidebar-w);
+    padding: 32px;
+    max-width: 1200px;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .page-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--cs-dark);
+  }
+  .page-header .subtitle {
+    font-size: 14px;
+    color: var(--cs-gray-400);
+    margin-top: 4px;
+  }
+
+  .btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-teal { background: var(--cs-teal); color: white; }
+  .btn-teal:hover { background: #1B6A7C; }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--cs-gray-200);
+    color: var(--cs-gray-600);
+  }
+  .btn-outline:hover { border-color: var(--cs-gray-400); }
+
+  /* ── KPI Cards ──────────────────────────────────────── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--cs-white);
+    border-radius: var(--cs-radius);
+    padding: 20px;
+    box-shadow: var(--cs-shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+  .kpi-card.teal::before { background: linear-gradient(90deg, var(--cs-teal), var(--cs-teal-light)); }
+  .kpi-card.mint::before { background: linear-gradient(90deg, var(--cs-mint), #7DDBA3); }
+  .kpi-card.coral::before { background: linear-gradient(90deg, var(--cs-coral), #F4A593); }
+  .kpi-card.purple::before { background: linear-gradient(90deg, #7C3AED, #A78BFA); }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cs-gray-400);
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--cs-dark);
+    line-height: 1;
+  }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--cs-gray-400);
+    margin-top: 4px;
+  }
+
+  /* ── Cards ──────────────────────────────────────────── */
+  .card {
+    background: var(--cs-white);
+    border-radius: var(--cs-radius);
+    box-shadow: var(--cs-shadow);
+    margin-bottom: 20px;
+  }
+  .card-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--cs-gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cs-dark);
+  }
+  .card-body { padding: 20px; }
+
+  /* ── Score Bars ─────────────────────────────────────── */
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .score-row:last-child { margin-bottom: 0; }
+  .score-label {
+    width: 130px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--cs-gray-600);
+    flex-shrink: 0;
+  }
+  .score-bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--cs-gray-100);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .score-bar-fill.teal { background: linear-gradient(90deg, var(--cs-teal), var(--cs-teal-light)); }
+  .score-bar-fill.mint { background: linear-gradient(90deg, var(--cs-mint), #7DDBA3); }
+  .score-value {
+    width: 45px;
+    text-align: right;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cs-dark);
+    flex-shrink: 0;
+  }
+
+  /* ── Two Column Layout ──────────────────────────────── */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  /* ── Table ──────────────────────────────────────────── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cs-gray-400);
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--cs-gray-100);
+  }
+  td {
+    padding: 12px;
+    font-size: 14px;
+    color: var(--cs-gray-700);
+    border-bottom: 1px solid var(--cs-gray-50);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--cs-gray-50); }
+
+  /* ── Status Badge ───────────────────────────────────── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-green { background: #D1FAE5; color: #065F46; }
+  .badge-yellow { background: #FEF3C7; color: #92400E; }
+  .badge-red { background: #FEE2E2; color: #991B1B; }
+  .badge-gray { background: var(--cs-gray-100); color: var(--cs-gray-500); }
+
+  /* ── Review Card ────────────────────────────────────── */
+  .review-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--cs-gray-100);
+  }
+  .review-item:last-child { border-bottom: none; }
+  .review-stars { color: #F59E0B; font-size: 14px; letter-spacing: 2px; }
+  .review-comment {
+    font-size: 14px;
+    color: var(--cs-gray-600);
+    line-height: 1.5;
+    margin-top: 6px;
+    font-style: italic;
+  }
+  .review-date {
+    font-size: 11px;
+    color: var(--cs-gray-400);
+    margin-top: 4px;
+  }
+
+  /* ── Empty State ────────────────────────────────────── */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--cs-gray-400);
+  }
+  .empty-state .icon { font-size: 32px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── Send Survey Modal ──────────────────────────────── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(11,46,53,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--cs-white);
+    border-radius: 20px;
+    width: 440px;
+    max-width: 90vw;
+    box-shadow: var(--cs-shadow-lg);
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 20px 24px;
+    background: var(--cs-dark);
+    color: var(--cs-white);
+  }
+  .modal-header h3 { font-size: 18px; font-weight: 600; }
+  .modal-header p { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+  .modal-body { padding: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cs-gray-600);
+    margin-bottom: 6px;
+  }
+  .form-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--cs-gray-200);
+    border-radius: var(--cs-radius-sm);
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--cs-gray-700);
+    transition: border-color 0.15s;
+  }
+  .form-input:focus { outline: none; border-color: var(--cs-teal); }
+  .form-hint { font-size: 12px; color: var(--cs-gray-400); margin-top: 4px; }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--cs-gray-100);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .alert-bar {
+    display: none;
+    padding: 12px 16px;
+    border-radius: var(--cs-radius-sm);
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .alert-bar.success { display: block; background: #D1FAE5; color: #065F46; }
+  .alert-bar.error { display: block; background: #FEE2E2; color: #991B1B; }
+
+  /* ── Page sections ──────────────────────────────────── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Mobile Responsive ──────────────────────────────── */
+  .mobile-header {
+    display: none;
+    background: var(--cs-dark);
+    padding: 14px 20px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mobile-header .logo { font-size: 18px; font-weight: 700; color: white; }
+  .mobile-header .logo span { color: var(--cs-teal-light); }
+  .hamburger {
+    background: none; border: none; cursor: pointer;
+    width: 28px; height: 20px; position: relative;
+  }
+  .hamburger span {
+    display: block; width: 100%; height: 2px;
+    background: white; position: absolute;
+    transition: all 0.2s;
+  }
+  .hamburger span:nth-child(1) { top: 0; }
+  .hamburger span:nth-child(2) { top: 9px; }
+  .hamburger span:nth-child(3) { top: 18px; }
+
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .mobile-header { display: flex; }
+    .main { margin-left: 0; padding: 16px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Mobile Header -->
+<div class="mobile-header">
+  <div class="logo">Care<span>Signals</span></div>
+  <button class="hamburger" onclick="toggleSidebar()">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="logo">Care<span>Signals</span></div>
+    <div class="tagline">Patient Feedback Platform</div>
+
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-item active" id="nav-overview" onclick="showPage('overview')">
+      <span class="icon">&#9632;</span> Overview
+    </a>
+    <a class="nav-item" id="nav-scores" onclick="showPage('scores')">
+      <span class="icon">&#9733;</span> My Scores
+    </a>
+
+    <div class="nav-section" id="adminSection" style="display:none">Admin</div>
+    <a class="nav-item" id="nav-clinicians" onclick="showPage('clinicians')" style="display:none">
+      <span class="icon">&#128101;</span> Clinicians
+    </a>
+    <a class="nav-item" id="nav-reports" onclick="showPage('reports')" style="display:none">
+      <span class="icon">&#128202;</span> CMS Reports
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-info">
+          <div class="name" id="userName">Loading...</div>
+          <div class="role" id="userRole">—</div>
+        </div>
+      </div>
+      <button class="btn-signout" onclick="signOut()">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main">
+
+    <!-- Alert Bar -->
+    <div class="alert-bar" id="alertBar"></div>
+
+    <!-- ── OVERVIEW PAGE ──────────────────────────────── -->
+    <div class="page active" id="page-overview">
+      <div class="page-header">
+        <div>
+          <h1 id="greeting">Good morning</h1>
+          <div class="subtitle" id="dateLabel"></div>
+        </div>
+        <button class="btn-action btn-teal" onclick="openSendSurvey()">
+          &#9993; Send Survey
+        </button>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card teal">
+          <div class="kpi-label">Overall Score</div>
+          <div class="kpi-value" id="kpiOverall">—</div>
+          <div class="kpi-sub">out of 5.0</div>
+        </div>
+        <div class="kpi-card mint">
+          <div class="kpi-label">Total Responses</div>
+          <div class="kpi-value" id="kpiResponses">—</div>
+          <div class="kpi-sub">surveys received</div>
+        </div>
+        <div class="kpi-card coral">
+          <div class="kpi-label">Response Rate</div>
+          <div class="kpi-value" id="kpiRate">—</div>
+          <div class="kpi-sub">completion rate</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-label" id="kpi4Label">Clinicians</div>
+          <div class="kpi-value" id="kpi4Value">—</div>
+          <div class="kpi-sub" id="kpi4Sub">active team</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">HHCAHPS Domain Scores</span>
+            <span style="font-size:11px; color:var(--cs-gray-400)">Last 90 days</span>
+          </div>
+          <div class="card-body" id="domainScores">
+            <div class="empty-state"><p>Loading scores...</p></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Feedback</span>
+          </div>
+          <div class="card-body" id="recentFeedback">
+            <div class="empty-state">
+              <div class="icon">&#128172;</div>
+              <p>No feedback yet. Send your first survey to get started.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCORES PAGE ────────────────────────────────── -->
+    <div class="page" id="page-scores">
+      <div class="page-header">
+        <div>
+          <h1>My Scores</h1>
+          <div class="subtitle">Your personal performance across HHCAHPS domains</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Score Breakdown</span>
+        </div>
+        <div class="card-body" id="myScoresDetail">
+          <div class="empty-state"><p>Loading your scores...</p></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">All Reviews</span>
+        </div>
+        <div class="card-body" id="myReviews">
+          <div class="empty-state">
+            <div class="icon">&#128172;</div>
+            <p>No reviews yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CLINICIANS PAGE (Admin Only) ───────────────── -->
+    <div class="page" id="page-clinicians">
+      <div class="page-header">
+        <div>
+          <h1>Clinicians</h1>
+          <div class="subtitle">Manage your team and view individual performance</div>
+        </div>
+        <button class="btn-action btn-outline" onclick="showPage('overview')">
+          &#8592; Back
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-body table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Specialty</th>
+                <th>Overall</th>
+                <th>Responses</th>
+                <th>Response Rate</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="clinicianTable">
+              <tr><td colspan="6" class="empty-state"><p>Loading clinicians...</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REPORTS PAGE (Admin Only) ──────────────────── -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <div>
+          <h1>CMS Reports</h1>
+          <div class="subtitle">Generate HCAHPS-formatted reports for CMS submission</div>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <select id="reportQuarter" class="form-input" style="width:auto; padding:10px 14px; font-size:13px;">
+            <option value="">Last 90 days</option>
+          </select>
+          <button class="btn-action btn-teal" onclick="generateReport()">
+            &#128202; Generate Report
+          </button>
+        </div>
+      </div>
+
+      <div class="card" id="reportCard" style="display:none">
+        <div class="card-header">
+          <span class="card-title" id="reportTitle">CMS Report</span>
+          <span class="badge badge-green" id="reportBadge">Ready</span>
+        </div>
+        <div class="card-body" id="reportContent"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Send Survey Modal -->
+<div class="modal-overlay" id="sendSurveyModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>&#9993; Send Survey to Patient</h3>
+      <p>Patient receives an SMS with a one-time survey link</p>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Patient Phone Number</label>
+        <input type="tel" class="form-input" id="surveyPhone" placeholder="+1XXXXXXXXXX">
+        <div class="form-hint">Include country code (e.g. +1 for US)</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Patient Name <span style="color:var(--cs-gray-400)">(optional)</span></label>
+        <input type="text" class="form-input" id="surveyPatientName" placeholder="Jane Smith">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-action btn-outline" onclick="closeSendSurvey()">Cancel</button>
+      <button class="btn-action btn-teal" id="btnSendSurvey" onclick="sendSurvey()">Send Survey</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Configuration ──────────────────────────────────────────────────────────
+const API_BASE = window.CARESIGNALS_API || 'https://caresignals-backend-production.up.railway.app';
+let accessToken = localStorage.getItem('cs_token') || '';
+let currentUser = JSON.parse(localStorage.getItem('cs_user') || 'null');
+
+// ── Auth Helpers ───────────────────────────────────────────────────────────
+function authHeaders() {
+  return { 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json' };
+}
+
+async function apiFetch(path, opts = {}) {
+  const res = await fetch(API_BASE + path, {
+    ...opts,
+    headers: { ...authHeaders(), ...(opts.headers || {}) },
+  });
+  if (res.status === 401) {
+    // Try refresh
+    const refreshed = await tryRefresh();
+    if (!refreshed) { signOut(); throw new Error('Session expired'); }
+    return fetch(API_BASE + path, { ...opts, headers: { ...authHeaders(), ...(opts.headers || {}) } });
+  }
+  return res;
+}
+
+async function tryRefresh() {
+  try {
+    const res = await fetch(API_BASE + '/auth/refresh', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    accessToken = data.accessToken;
+    localStorage.setItem('cs_token', accessToken);
+    return true;
+  } catch { return false; }
+}
+
+function signOut() {
+  fetch(API_BASE + '/auth/logout', { method: 'POST', headers: authHeaders(), credentials: 'include' }).catch(() => {});
+  localStorage.removeItem('cs_token');
+  localStorage.removeItem('cs_user');
+  window.location.href = '/login';
+}
+
+// ── Page Navigation ────────────────────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page)?.classList.add('active');
+  document.getElementById('nav-' + page)?.classList.add('active');
+
+  if (page === 'clinicians') loadClinicians();
+  if (page === 'scores') loadMyScores();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── Init ────────────────────────────────────────────────────────────────────
+async function init() {
+  // Set greeting
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('dateLabel').textContent = new Date().toLocaleDateString('en-US', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  if (currentUser) {
+    document.getElementById('greeting').textContent = greeting + ', ' + (currentUser.name || 'there');
+    document.getElementById('userName').textContent = currentUser.name || 'User';
+    document.getElementById('userRole').textContent = currentUser.role === 'agency_admin' ? 'Agency Admin' : 'Clinician';
+    document.getElementById('userAvatar').textContent = (currentUser.name || '?')[0].toUpperCase();
+
+    // Show admin nav items
+    if (currentUser.role === 'agency_admin' || currentUser.role === 'super_admin') {
+      document.getElementById('adminSection').style.display = 'block';
+      document.getElementById('nav-clinicians').style.display = 'flex';
+      document.getElementById('nav-reports').style.display = 'flex';
+    }
+  } else {
+    document.getElementById('greeting').textContent = greeting;
+  }
+
+  // Populate quarter dropdown
+  populateQuarters();
+
+  // Load dashboard data
+  if (currentUser?.role === 'agency_admin' || currentUser?.role === 'super_admin') {
+    loadAgencyDashboard();
+  } else {
+    loadClinicianDashboard();
+  }
+}
+
+function populateQuarters() {
+  const select = document.getElementById('reportQuarter');
+  const now = new Date();
+  for (let i = 0; i < 4; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - (i * 3), 1);
+    const q = Math.ceil((d.getMonth() + 1) / 3);
+    const opt = document.createElement('option');
+    opt.value = d.getFullYear() + '-Q' + q;
+    opt.textContent = 'Q' + q + ' ' + d.getFullYear();
+    select.appendChild(opt);
+  }
+}
+
+// ── Load Agency Dashboard ──────────────────────────────────────────────────
+async function loadAgencyDashboard() {
+  try {
+    const res = await apiFetch('/agency/dashboard');
+    if (!res.ok) throw new Error('Failed to load');
+    const data = await res.json();
+
+    document.getElementById('kpiOverall').textContent = data.stats.avgOverall || '—';
+    document.getElementById('kpiResponses').textContent = data.stats.totalResponses || '0';
+    document.getElementById('kpiRate').textContent = (data.stats.responseRate || 0) + '%';
+    document.getElementById('kpi4Label').textContent = 'Clinicians';
+    document.getElementById('kpi4Value').textContent = data.stats.clinicianCount || '0';
+    document.getElementById('kpi4Sub').textContent = 'active team';
+
+    // Domain scores
+    if (data.scoresList && data.scoresList.length > 0) {
+      renderDomainScores(data.scoresList);
+    }
+
+    // Alerts as recent feedback placeholder
+    if (data.alerts && data.alerts.length > 0) {
+      renderAlerts(data.alerts);
+    }
+  } catch (err) {
+    showAlert('Could not load dashboard — ' + err.message, 'error');
+  }
+}
+
+// ── Load Clinician Dashboard ───────────────────────────────────────────────
+async function loadClinicianDashboard() {
+  try {
+    const res = await apiFetch('/surveys/responses/my-scores');
+    if (!res.ok) throw new Error('Failed to load');
+    const data = await res.json();
+
+    if (data.scores) {
+      document.getElementById('kpiOverall').textContent = data.scores.score_overall || '—';
+      document.getElementById('kpiResponses').textContent = data.scores.total_responses || '0';
+      document.getElementById('kpiRate').textContent = (data.scores.response_rate || 0) + '%';
+      document.getElementById('kpi4Label').textContent = 'Percentile';
+      document.getElementById('kpi4Value').textContent = (data.scores.national_percentile || '—') + (data.scores.national_percentile ? '%' : '');
+      document.getElementById('kpi4Sub').textContent = 'national ranking';
+    }
+
+    if (data.scoresList && data.scoresList.length > 0) {
+      renderDomainScores(data.scoresList);
+    }
+
+    if (data.recentReviews && data.recentReviews.length > 0) {
+      renderReviews(data.recentReviews, 'recentFeedback');
+    }
+  } catch (err) {
+    showAlert('Could not load scores — ' + err.message, 'error');
+  }
+}
+
+// ── Render Domain Scores ───────────────────────────────────────────────────
+function renderDomainScores(scoresList) {
+  const container = document.getElementById('domainScores');
+  container.innerHTML = scoresList.map(s => {
+    const val = parseFloat(s.value) || 0;
+    const maxVal = s.domain === 'overall' ? 5 : 4;
+    const pct = (val / maxVal) * 100;
+    const label = s.label || s.domain.charAt(0).toUpperCase() + s.domain.slice(1).replace(/([A-Z])/g, ' $1');
+    const color = s.domain === 'overall' ? 'teal' : 'mint';
+    return `
+      <div class="score-row">
+        <div class="score-label">${label}</div>
+        <div class="score-bar-track">
+          <div class="score-bar-fill ${color}" style="width:${pct}%"></div>
+        </div>
+        <div class="score-value">${val ? val.toFixed(1) : '—'}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Render Reviews ─────────────────────────────────────────────────────────
+function renderReviews(reviews, containerId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = reviews.slice(0, 5).map(r => {
+    const stars = '&#9733;'.repeat(r.scoreOverall || 0) + '&#9734;'.repeat(5 - (r.scoreOverall || 0));
+    const date = r.submittedAt ? new Date(r.submittedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+    return `
+      <div class="review-item">
+        <div class="review-stars">${stars}</div>
+        ${r.comment ? `<div class="review-comment">"${escapeHtml(r.comment)}"</div>` : ''}
+        <div class="review-date">${date}${r.completionSeconds ? ' &middot; ' + r.completionSeconds + 's' : ''}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAlerts(alerts) {
+  const container = document.getElementById('recentFeedback');
+  container.innerHTML = `
+    <div style="font-size:13px; color:var(--cs-coral); font-weight:600; margin-bottom:12px;">&#9888; Attention Needed</div>
+    ${alerts.map(a => `
+      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--cs-gray-100); font-size:13px;">
+        <span>Clinician ${a.clinician_id.substring(0, 8)}...</span>
+        <span class="badge badge-red">${a.score_overall}/5.0</span>
+      </div>
+    `).join('')}
+  `;
+}
+
+// ── Load My Scores (Detail) ────────────────────────────────────────────────
+async function loadMyScores() {
+  try {
+    const res = await apiFetch('/surveys/responses/my-scores');
+    if (!res.ok) throw new Error('Failed to load');
+    const data = await res.json();
+
+    if (data.scoresList && data.scoresList.length > 0) {
+      const container = document.getElementById('myScoresDetail');
+      container.innerHTML = data.scoresList.map(s => {
+        const val = parseFloat(s.value) || 0;
+        const maxVal = s.domain === 'overall' ? 5 : 4;
+        const pct = (val / maxVal) * 100;
+        const label = s.label || s.domain.charAt(0).toUpperCase() + s.domain.slice(1).replace(/([A-Z])/g, ' $1');
+        return `
+          <div class="score-row">
+            <div class="score-label">${label}</div>
+            <div class="score-bar-track">
+              <div class="score-bar-fill teal" style="width:${pct}%"></div>
+            </div>
+            <div class="score-value">${val ? val.toFixed(2) : '—'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    if (data.recentReviews && data.recentReviews.length > 0) {
+      renderReviews(data.recentReviews, 'myReviews');
+    }
+  } catch (err) {
+    document.getElementById('myScoresDetail').innerHTML = '<div class="empty-state"><p>Could not load scores</p></div>';
+  }
+}
+
+// ── Load Clinicians (Admin) ────────────────────────────────────────────────
+async function loadClinicians() {
+  try {
+    const res = await apiFetch('/agency/clinicians');
+    if (!res.ok) throw new Error('Failed to load');
+    const data = await res.json();
+
+    const tbody = document.getElementById('clinicianTable');
+    if (!data.clinicians || data.clinicians.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><p>No clinicians found</p></td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = data.clinicians.map(c => {
+      const overall = c.scores?.find(s => s.domain === 'overall')?.value;
+      const badgeClass = !c.isActive ? 'badge-gray' : (overall && overall >= 4) ? 'badge-green' : (overall && overall >= 3) ? 'badge-yellow' : overall ? 'badge-red' : 'badge-gray';
+      return `
+        <tr>
+          <td><strong>${escapeHtml(c.name)}</strong></td>
+          <td>${c.specialty || '—'}</td>
+          <td><span class="badge ${badgeClass}">${overall ? parseFloat(overall).toFixed(1) : '—'}</span></td>
+          <td>${c.totalResponses || 0}</td>
+          <td>${c.responseRate ? c.responseRate + '%' : '—'}</td>
+          <td><span class="badge ${c.isActive ? 'badge-green' : 'badge-gray'}">${c.isActive ? 'Active' : 'Inactive'}</span></td>
+        </tr>
+      `;
+    }).join('');
+  } catch (err) {
+    document.getElementById('clinicianTable').innerHTML = '<tr><td colspan="6" class="empty-state"><p>Could not load clinicians</p></td></tr>';
+  }
+}
+
+// ── Generate CMS Report ────────────────────────────────────────────────────
+async function generateReport() {
+  const quarter = document.getElementById('reportQuarter').value;
+  const param = quarter ? '?quarter=' + quarter : '';
+
+  try {
+    const res = await apiFetch('/agency/cms-report' + param);
+    if (!res.ok) throw new Error('Failed to generate');
+    const report = await res.json();
+
+    document.getElementById('reportCard').style.display = 'block';
+    document.getElementById('reportTitle').textContent = 'HCAHPS Report — ' + (quarter || 'Last 90 Days');
+    document.getElementById('reportBadge').textContent = report.sampleMetrics.meetsMinimumThreshold ? 'Ready for Submission' : 'Below Minimum (30 surveys)';
+    document.getElementById('reportBadge').className = 'badge ' + (report.sampleMetrics.meetsMinimumThreshold ? 'badge-green' : 'badge-yellow');
+
+    const content = document.getElementById('reportContent');
+    content.innerHTML = `
+      <div style="margin-bottom:20px;">
+        <div style="font-size:12px; color:var(--cs-gray-400); margin-bottom:4px;">Agency</div>
+        <div style="font-size:15px; font-weight:600; color:var(--cs-dark);">${escapeHtml(report.metadata.agencyName || 'N/A')}</div>
+        <div style="font-size:12px; color:var(--cs-gray-400); margin-top:2px;">CMS ID: ${report.metadata.cmsProviderId || 'Not set'}</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:20px;">
+        <div><div style="font-size:11px; color:var(--cs-gray-400); text-transform:uppercase;">Surveys</div><div style="font-size:20px; font-weight:700; color:var(--cs-dark);">${report.sampleMetrics.totalSurveysCompleted}</div></div>
+        <div><div style="font-size:11px; color:var(--cs-gray-400); text-transform:uppercase;">Clinicians</div><div style="font-size:20px; font-weight:700; color:var(--cs-dark);">${report.sampleMetrics.uniqueCliniciansRated}</div></div>
+        <div><div style="font-size:11px; color:var(--cs-gray-400); text-transform:uppercase;">Response Rate</div><div style="font-size:20px; font-weight:700; color:var(--cs-dark);">${report.sampleMetrics.responseRate}%</div></div>
+      </div>
+      <div style="font-size:13px; font-weight:600; color:var(--cs-dark); margin-bottom:12px;">HCAHPS Domain Scores (% "Always/Top Box")</div>
+      ${(report.hcahpsScores || []).map(s => {
+        const pct = parseFloat(s.pct) || 0;
+        return `
+          <div class="score-row">
+            <div class="score-label">${s.cmsLabel}</div>
+            <div class="score-bar-track"><div class="score-bar-fill teal" style="width:${Math.min(pct, 100)}%"></div></div>
+            <div class="score-value">${pct.toFixed(1)}%</div>
+          </div>
+        `;
+      }).join('')}
+    `;
+  } catch (err) {
+    showAlert('Failed to generate report: ' + err.message, 'error');
+  }
+}
+
+// ── Send Survey ────────────────────────────────────────────────────────────
+function openSendSurvey() {
+  document.getElementById('sendSurveyModal').classList.add('show');
+}
+function closeSendSurvey() {
+  document.getElementById('sendSurveyModal').classList.remove('show');
+  document.getElementById('surveyPhone').value = '';
+  document.getElementById('surveyPatientName').value = '';
+}
+
+async function sendSurvey() {
+  const phone = document.getElementById('surveyPhone').value.trim();
+  const name = document.getElementById('surveyPatientName').value.trim();
+
+  if (!phone) { alert('Please enter a phone number'); return; }
+
+  const btn = document.getElementById('btnSendSurvey');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+
+  try {
+    const res = await apiFetch('/surveys/invite', {
+      method: 'POST',
+      body: JSON.stringify({
+        patientPhone: phone,
+        patientName: name || undefined,
+        clinicianId: currentUser?.id,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+
+    closeSendSurvey();
+    showAlert('Survey sent successfully! ' + (data.results?.[0]?.smsSent ? 'SMS delivered.' : 'Link generated.'), 'success');
+  } catch (err) {
+    alert('Error: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send Survey';
+  }
+}
+
+// ── Utilities ──────────────────────────────────────────────────────────────
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showAlert(msg, type) {
+  const bar = document.getElementById('alertBar');
+  bar.textContent = msg;
+  bar.className = 'alert-bar ' + type;
+  setTimeout(() => { bar.className = 'alert-bar'; }, 5000);
+}
+
+// ── Boot ────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
